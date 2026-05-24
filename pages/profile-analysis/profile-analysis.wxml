@@ -1,0 +1,78 @@
+<navigation-bar title="个人分析" back="{{true}}" color="#f5ecd2" background="transparent"></navigation-bar>
+<view class="page-scroll {{themeClass}}">
+  <view class="page page--analysis">
+    <view class="ambient ambient--fortune"></view>
+
+    <!-- 档案概览 -->
+    <view class="glass-card">
+      <view class="section-header">
+        <view class="edit-btn" bindtap="onEditProfile">编辑</view>
+        <text class="section-title">个人档案</text>
+      </view>
+      <view class="profile-summary">
+        <view class="profile-item">
+          <text class="profile-item__label">姓名</text>
+          <text class="profile-item__value">{{name || '未填写'}}</text>
+        </view>
+        <view class="profile-item">
+          <text class="profile-item__label">性别</text>
+          <text class="profile-item__value">{{gender || '未填写'}}</text>
+        </view>
+        <view class="profile-item">
+          <text class="profile-item__label">生日</text>
+          <text class="profile-item__value">{{birthday || '未填写'}}</text>
+        </view>
+        <view class="profile-item">
+          <text class="profile-item__label">出生地</text>
+          <text class="profile-item__value">{{birthplace || '未填写'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 个人综述 -->
+    <view wx:if="{{overview}}" class="glass-card" style="margin-top:24rpx">
+      <view class="section-header">
+        <text class="section-title">个人综述</text>
+        <text class="status-chip">{{isAI ? 'AI 分析' : '离线分析'}}</text>
+      </view>
+      <text class="section-copy">{{overview}}</text>
+    </view>
+
+    <!-- 详细分析 -->
+    <view wx:if="{{analysis}}" class="glass-card" style="margin-top:24rpx">
+      <text class="section-title">详细分析</text>
+      <text class="section-copy">{{analysis}}</text>
+    </view>
+
+    <!-- 行动建议 -->
+    <view wx:if="{{suggestions.length > 0}}" class="glass-card" style="margin-top:24rpx">
+      <text class="section-title">行动建议</text>
+      <view wx:for="{{suggestions}}" wx:key="title" class="suggestion-item">
+        <view class="suggestion-header">
+          <text class="suggestion-title">{{item.title}}</text>
+          <text class="suggestion-priority {{item.priorityClass}}">{{item.priority || '中'}}</text>
+        </view>
+        <text class="suggestion-detail">{{item.detail}}</text>
+      </view>
+    </view>
+
+    <!-- 音乐推荐 -->
+    <view wx:if="{{musicRecommendations.length > 0}}" class="glass-card" style="margin-top:24rpx">
+      <text class="section-title">音乐推荐</text>
+      <view wx:for="{{musicRecommendations}}" wx:key="title" class="music-reco" data-item="{{item}}" bindtap="onPlayMusic">
+        <text class="music-reco__icon">♫</text>
+        <view class="music-reco__info">
+          <view class="music-reco__header">
+            <text class="music-reco__title">{{item.title}}</text>
+            <text class="music-reco__style" wx:if="{{item.style}}">{{item.style}}</text>
+          </view>
+          <text class="music-reco__reason">{{item.reason}}</text>
+          <text class="music-reco__duration" wx:if="{{item.duration}}">建议聆听 {{item.duration}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="spacer"></view>
+  </view>
+</view>
+<music-player visible="{{musicRecommendations.length > 0}}"></music-player>

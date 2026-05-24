@@ -1,0 +1,281 @@
+/* === 页面顶部留白 === */
+.page--analysis {
+  padding-top: 36rpx;
+}
+
+/* === 编辑按钮（左上角） === */
+.edit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx 20rpx;
+  border-radius: 12rpx;
+  font-size: 22rpx;
+  color: rgba(240, 201, 120, 0.8);
+  background: rgba(240, 201, 120, 0.1);
+  border: 1rpx solid rgba(240, 201, 120, 0.18);
+  flex-shrink: 0;
+}
+
+.edit-btn:active {
+  background: rgba(240, 201, 120, 0.2);
+  color: var(--color-accent-gold);
+}
+
+/* section-header 配合编辑按钮 */
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-bottom: 16rpx;
+}
+
+.section-title {
+  flex: 1;
+}
+
+/* === 档案概览 === */
+.profile-summary {
+  margin-top: 16rpx;
+}
+
+.profile-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid var(--color-border-subtle);
+}
+
+.profile-item:last-child {
+  border-bottom: none;
+}
+
+.profile-item__label {
+  font-size: 24rpx;
+  color: var(--color-text-accent-soft);
+}
+
+.profile-item__value {
+  font-size: 26rpx;
+  color: var(--color-text-primary);
+}
+
+/* === 分析结果 === */
+.destiny-section {
+  position: relative;
+  z-index: 1;
+  margin-top: 28rpx;
+}
+
+.destiny-card {
+  margin-top: 16rpx;
+  padding: 24rpx 28rpx;
+  border-radius: 22rpx;
+  background: var(--color-surface-subtle);
+  border: 1rpx solid var(--color-surface-medium);
+}
+
+.destiny-card__title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-text-accent-soft);
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.destiny-card__text {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+  display: block;
+}
+
+/* === 总结 === */
+.summary-section {
+  margin-top: 24rpx;
+}
+
+/* === 日主徽标 === */
+.daymaster-badge {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.daymaster-label {
+  font-size: 22rpx;
+  color: var(--color-text-dim);
+}
+
+.daymaster-value {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--color-text-accent);
+}
+
+/* === 季节五行 === */
+.season-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.season-item {
+  flex: 1;
+  min-width: 44%;
+  padding: 16rpx 18rpx;
+  border-radius: 14rpx;
+  background: var(--color-surface-subtle);
+  border: 1rpx solid var(--color-surface-medium);
+}
+
+.season-item__label {
+  font-size: 22rpx;
+  color: var(--color-text-accent-soft);
+  display: block;
+  margin-bottom: 6rpx;
+}
+
+.season-item__value {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+/* === 健康建议 === */
+.health-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  padding: 16rpx 0;
+}
+
+.health-item + .health-item {
+  border-top: 1rpx solid var(--color-border-subtle);
+}
+
+.health-item__icon {
+  font-size: 28rpx;
+  flex-shrink: 0;
+}
+
+.health-item__text {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+/* === 音乐推荐 === */
+.music-reco {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  padding: 18rpx 0;
+}
+
+.music-reco + .music-reco {
+  border-top: 1rpx solid var(--color-border-subtle);
+}
+
+.music-reco__icon {
+  font-size: 34rpx;
+  color: var(--color-accent-gold);
+  flex-shrink: 0;
+  margin-top: 2rpx;
+}
+
+.music-reco__info {
+  flex: 1;
+}
+
+.music-reco__header {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.music-reco__title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.music-reco__style {
+  font-size: 20rpx;
+  color: rgba(240, 201, 120, 0.7);
+  background: rgba(240, 201, 120, 0.1);
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+}
+
+.music-reco__reason {
+  font-size: 24rpx;
+  color: var(--color-text-dim);
+  display: block;
+  margin-top: 4rpx;
+  line-height: 1.5;
+}
+
+/* === 建议项 === */
+.suggestion-item {
+  padding: 18rpx 0;
+}
+
+.suggestion-item + .suggestion-item {
+  border-top: 1rpx solid var(--color-border-subtle);
+}
+
+.suggestion-header {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-bottom: 8rpx;
+}
+
+.suggestion-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.suggestion-priority {
+  font-size: 18rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+}
+
+.priority-high {
+  color: #e05555;
+  background: rgba(224, 85, 85, 0.12);
+}
+
+.priority-mid {
+  color: var(--color-accent-gold);
+  background: rgba(240, 201, 120, 0.12);
+}
+
+.priority-low {
+  color: var(--color-text-secondary);
+  background: var(--color-surface-medium);
+}
+
+.suggestion-detail {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  display: block;
+}
+
+.music-reco__duration {
+  font-size: 20rpx;
+  color: var(--color-text-dim);
+  display: block;
+  margin-top: 4rpx;
+}
+
+/* === 底部 === */
+.spacer {
+  height: 32rpx;
+}

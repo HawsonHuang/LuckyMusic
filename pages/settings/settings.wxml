@@ -1,0 +1,115 @@
+<navigation-bar title="设置" back="{{true}}" color="#f5ecd2" background="transparent"></navigation-bar>
+<view class="page-scroll {{themeClass}}">
+  <view class="page">
+    <view class="ambient ambient--home"></view>
+
+    <view class="glass-card">
+      <text class="section-title">音乐设置</text>
+
+      <view class="settings-item">
+        <text class="settings-item__label">音乐音量</text>
+        <text class="settings-item__value">{{musicVolume}}%</text>
+      </view>
+      <slider value="{{musicVolume}}" min="0" max="100" block-size="20" activeColor="#f0c978" backgroundColor="rgba(255,255,255,0.1)" bindchange="onVolumeChange" style="width:100%;margin:0" />
+
+      <view class="settings-item" bindtap="onToggleAutoPlay">
+        <text class="settings-item__label">自动播放推荐</text>
+        <text class="settings-item__value">{{autoPlay ? '开' : '关'}}</text>
+      </view>
+
+      <view class="settings-item" bindtap="onToggleCache">
+        <text class="settings-item__label">缓存音乐离线听</text>
+        <text class="settings-item__value">{{cacheMusic ? '开' : '关'}}</text>
+      </view>
+    </view>
+
+    <view class="glass-card" style="margin-top:24rpx">
+      <text class="section-title">通知设置</text>
+
+      <view class="settings-item" bindtap="onToggleNotify">
+        <text class="settings-item__label">每日提醒</text>
+        <text class="settings-item__value">{{notifyDaily ? '开' : '关'}}</text>
+      </view>
+
+      <view class="settings-item">
+        <text class="settings-item__label">提醒时间</text>
+        <text class="settings-item__value">{{notifyTime}}</text>
+        <text class="settings-item__arrow">›</text>
+      </view>
+    </view>
+
+    <!-- ========== AI API ========== -->
+    <view class="glass-card" style="margin-top:24rpx">
+      <text class="section-title">AI API</text>
+
+      <view class="api-list">
+        <view wx:for="{{apiList}}" wx:key="id" class="api-row {{activeApiId === item.id ? 'api-row--active' : ''}}">
+          <!-- 每行独立的 baseUrl + apiKey 输入 -->
+          <view class="api-row__inputs">
+            <input
+              class="api-row__input"
+              value="{{item.baseUrl}}"
+              placeholder="Base URL"
+              placeholder-style="color:rgba(231,236,255,0.25)"
+              data-id="{{item.id}}"
+              data-field="baseUrl"
+              bindinput="onApiFieldInput"
+            />
+            <input
+              class="api-row__input api-row__input--key"
+              value="{{item.apiKey}}"
+              placeholder="API Key"
+              placeholder-style="color:rgba(231,236,255,0.25)"
+              data-id="{{item.id}}"
+              data-field="apiKey"
+              bindinput="onApiFieldInput"
+            />
+          </view>
+          <view class="api-row__actions">
+            <view class="api-row__test {{item._testing ? 'api-row__test--loading' : (item._tested ? (item._testDetail.apiOk ? 'api-row__test--ok' : (item._testDetail.keyOk ? 'api-row__test--warn' : 'api-row__test--fail')) : '')}}" data-id="{{item.id}}" catch:tap="onTestApi">
+              <text>{{item._testing ? '⏳' : (item._tested ? (item._testDetail.apiOk ? '✓' : (item._testDetail.keyOk ? '△' : '✗')) : '检测')}}</text>
+            </view>
+            <view wx:if="{{item._tested && item._testDetail}}" class="api-row__latency {{item._testDetail.apiOk ? '' : (item._testDetail.keyOk ? 'api-row__latency--warn' : 'api-row__latency--fail')}}" data-id="{{item.id}}" catch:tap="onTestApi">{{item._testDetail.elapsed}}ms</view>
+            <view class="api-row__radio {{activeApiId === item.id ? 'api-row__radio--on' : ''}}" data-id="{{item.id}}" catch:tap="onSetActiveApi"></view>
+            <view class="api-row__del" data-id="{{item.id}}" catch:tap="onDeleteApi">✕</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="api-add-row" catch:tap="onAddApi">
+        <text class="api-add-row__icon">+</text>
+        <text>添加 API</text>
+      </view>
+
+      <view class="api-testall-row" catch:tap="onTestAllApis">
+        <text class="api-testall-row__icon">⟳</text>
+        <text>一键检测全部</text>
+      </view>
+    </view>
+
+    <view class="glass-card" style="margin-top:24rpx">
+      <text class="section-title">外观</text>
+
+      <view class="settings-item" bindtap="onToggleTheme">
+        <text class="settings-item__label">深色模式</text>
+        <switch checked="{{isDark}}" bindchange="onToggleTheme" color="#f0c978" />
+      </view>
+    </view>
+
+    <view class="glass-card" style="margin-top:24rpx">
+      <text class="section-title">其他</text>
+
+      <view class="settings-item" bindtap="onClearCache">
+        <text class="settings-item__label">清除缓存</text>
+        <text class="settings-item__arrow">›</text>
+      </view>
+
+      <view class="settings-item" bindtap="onAbout">
+        <text class="settings-item__label">关于</text>
+        <text class="settings-item__arrow">›</text>
+      </view>
+    </view>
+
+    <view class="spacer"></view>
+  </view>
+</view>

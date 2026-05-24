@@ -1,0 +1,16 @@
+.recent-item__info {
+  flex: 1;
+}
+
+.recent-item__title {
+  font-size: 28rpx;
+  color: var(--color-text-primary);
+  display: block;
+}
+
+.recent-item__time {
+  font-size: 22rpx;
+  color: var(--color-text-dim);
+  margin-top: 4rpx;
+  display: block;
+}

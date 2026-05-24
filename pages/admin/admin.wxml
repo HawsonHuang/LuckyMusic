@@ -1,0 +1,211 @@
+<navigation-bar title="后台管理" back="{{true}}" color="#f5ecd2" background="transparent"></navigation-bar>
+<view class="page-scroll {{themeClass}}">
+  <view class="page">
+    <view class="ambient ambient--home"></view>
+
+    <!-- 主题切换 -->
+    <view class="glass-card">
+      <view class="settings-item">
+        <text class="settings-item__label">深色模式</text>
+        <switch checked="{{isDark}}" bindchange="onToggleTheme" color="#f0c978" />
+      </view>
+    </view>
+
+    <!-- 用户数据概览 -->
+    <view class="glass-card">
+      <text class="section-title">用户数据概览</text>
+
+      <view class="info-row">
+        <text class="info-label">个人档案</text>
+        <text class="info-value">{{profile.name || '未填写'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">性别</text>
+        <text class="info-value">{{profile.gender || '未填写'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">生日</text>
+        <text class="info-value">{{profile.birthday || '未填写'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">出生地</text>
+        <text class="info-value">{{profile.birthplace || '未填写'}}</text>
+      </view>
+
+      <view class="divider"></view>
+
+      <view class="info-row">
+        <text class="info-label">位置照片</text>
+        <text class="info-value">{{workspace.photoPath ? '已拍摄' : '未拍摄'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">朝向</text>
+        <text class="info-value">{{workspace.direction || '未设置'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">地点类型</text>
+        <text class="info-value">{{workspace.placeType || '未设置'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">地点描述</text>
+        <text class="info-value">{{workspace.placeDesc || '未填写'}}</text>
+      </view>
+
+      <view class="divider"></view>
+
+      <view class="info-row">
+        <text class="info-label">今日打卡</text>
+        <text class="info-value">{{checkin.done ? '已打卡 (' + checkin.date + ')' : '未打卡'}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">聊天会话数</text>
+        <text class="info-value">{{chatSessionCount}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">总消息数</text>
+        <text class="info-value">{{totalMessages}}</text>
+      </view>
+    </view>
+
+    <!-- API 配置 -->
+    <view class="glass-card" style="margin-top:24rpx">
+      <text class="section-title">API 配置</text>
+
+      <view class="api-list">
+        <view wx:for="{{apiList}}" wx:key="id" class="api-row {{activeApiId === item.id ? 'api-row--active' : ''}}">
+          <view class="api-row__inputs">
+            <input
+              class="api-row__input"
+              value="{{item.baseUrl}}"
+              placeholder="Base URL"
+              placeholder-style="color:rgba(231,236,255,0.25)"
+              data-id="{{item.id}}"
+              data-field="baseUrl"
+              bindinput="onApiFieldInput"
+            />
+            <input
+              class="api-row__input api-row__input--key"
+              value="{{item.apiKey}}"
+              placeholder="API Key"
+              placeholder-style="color:rgba(231,236,255,0.25)"
+              data-id="{{item.id}}"
+              data-field="apiKey"
+              bindinput="onApiFieldInput"
+            />
+          </view>
+          <view class="api-row__actions">
+            <view class="api-row__test {{item._testing ? 'api-row__test--loading' : (item._tested ? (item._testDetail.apiOk ? 'api-row__test--ok' : (item._testDetail.keyOk ? 'api-row__test--warn' : 'api-row__test--fail')) : '')}}" data-id="{{item.id}}" catch:tap="onTestApi">
+              <text>{{item._testing ? '⏳' : (item._tested ? (item._testDetail.apiOk ? '✓' : (item._testDetail.keyOk ? '△' : '✗')) : '检测')}}</text>
+            </view>
+            <view wx:if="{{item._tested && item._testDetail}}" class="api-row__latency {{item._testDetail.apiOk ? '' : (item._testDetail.keyOk ? 'api-row__latency--warn' : 'api-row__latency--fail')}}" data-id="{{item.id}}" catch:tap="onTestApi">{{item._testDetail.elapsed}}ms</view>
+            <view class="api-row__radio {{activeApiId === item.id ? 'api-row__radio--on' : ''}}" data-id="{{item.id}}" catch:tap="onSetActiveApi"></view>
+            <view class="api-row__del" data-id="{{item.id}}" catch:tap="onDeleteApi">✕</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="api-add-row" catch:tap="onAddApi">
+        <text class="api-add-row__icon">+</text>
+        <text>添加 API</text>
+      </view>
+
+      <view class="api-testall-row" catch:tap="onTestAllApis">
+        <text class="api-testall-row__icon">⟳</text>
+        <text>一键检测全部</text>
+      </view>
+    </view>
+
+    <!-- Suno API 配置 -->
+    <view class="glass-card" style="margin-top:24rpx">
+      <text class="section-title">Suno API 配置（AI 音乐生成）</text>
+
+      <view class="form-group">
+        <text class="form-label">Base URL</text>
+        <input
+          class="form-input"
+          value="{{sunoBaseUrl}}"
+          placeholder="https://www.suno-api.io"
+          placeholder-style="color:rgba(231,236,255,0.25)"
+          data-field="baseUrl"
+          bindinput="onSunoFieldInput"
+        />
+      </view>
+
+      <view class="form-group" style="margin-bottom:0">
+        <text class="form-label">API Key</text>
+        <input
+          class="form-input"
+          value="{{sunoApiKey}}"
+          placeholder="sk-..."
+          placeholder-style="color:rgba(231,236,255,0.25)"
+          data-field="apiKey"
+          bindinput="onSunoFieldInput"
+        />
+      </view>
+    </view>
+
+    <!-- 系统提示词 -->
+    <view class="glass-card" style="margin-top:24rpx">
+      <text class="section-title">系统提示词</text>
+
+      <view class="prompt-list">
+        <view wx:for="{{promptList}}" wx:key="id" class="prompt-row {{activePromptId === item.id ? 'prompt-row--active' : ''}}">
+          <view class="prompt-row__fields">
+            <input
+              class="prompt-row__input prompt-row__input--name"
+              value="{{item.name}}"
+              placeholder="模板名称"
+              placeholder-style="color:rgba(231,236,255,0.25)"
+              data-id="{{item.id}}"
+              data-field="name"
+              bindinput="onPromptFieldInput"
+            />
+            <textarea
+              class="prompt-row__textarea"
+              value="{{item.content}}"
+              placeholder="提示词内容"
+              placeholder-style="color:rgba(231,236,255,0.25)"
+              data-id="{{item.id}}"
+              data-field="content"
+              bindinput="onPromptFieldInput"
+              maxlength="-1"
+            />
+          </view>
+          <view class="prompt-row__actions">
+            <view class="prompt-row__radio {{activePromptId === item.id ? 'prompt-row__radio--on' : ''}}" data-id="{{item.id}}" catch:tap="onSetActivePrompt"></view>
+            <view class="prompt-row__del" data-id="{{item.id}}" catch:tap="onDeletePrompt">✕</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="prompt-add-row" catch:tap="onAddPrompt">
+        <text class="prompt-add-row__icon">+</text>
+        <text>添加提示词模板</text>
+      </view>
+    </view>
+
+    <!-- 存储 -->
+    <view class="glass-card" style="margin-top:24rpx">
+      <text class="section-title">存储</text>
+      <view class="info-row">
+        <text class="info-label">已用空间</text>
+        <text class="info-value">{{storageSize}} / {{storageLimit}}</text>
+      </view>
+    </view>
+
+    <!-- 操作 -->
+    <view class="glass-card" style="margin-top:24rpx">
+      <text class="section-title">操作</text>
+      <view class="settings-item" bindtap="onExportData">
+        <text class="settings-item__label">导出数据到剪贴板</text>
+        <text class="settings-item__arrow">›</text>
+      </view>
+      <view class="settings-item settings-item--danger" bindtap="onClearAll">
+        <text class="settings-item__label">清除所有数据</text>
+        <text class="settings-item__arrow" style="color:#e05555">›</text>
+      </view>
+    </view>
+
+    <view class="spacer"></view>
+  </view>
+</view>

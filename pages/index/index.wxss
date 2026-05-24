@@ -1,0 +1,900 @@
+/* ====== 打卡卡片 ====== */
+.checkin-card {
+  margin-top: 24rpx;
+  transition: all 0.3s;
+}
+
+.checkin-card--compact {
+  /* 收起后卡片自动收缩 */
+}
+
+/* ---- 未打卡：答题 ---- */
+.checkin-body {
+  margin-top: 8rpx;
+}
+
+/* ---- AI 分析加载遮罩 ---- */
+.checkin-loading-overlay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64rpx 32rpx;
+  min-height: 360rpx;
+}
+
+.checkin-loading-spinner {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  border: 3rpx solid var(--color-surface-elevated);
+  border-top-color: rgba(240, 201, 120, 0.9);
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 24rpx;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.checkin-loading-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 10rpx;
+}
+
+.checkin-loading-sub {
+  font-size: 22rpx;
+  color: var(--color-text-dim);
+  text-align: center;
+}
+
+.checkin-greeting {
+  display: block;
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+  margin-bottom: 28rpx;
+  line-height: 1.5;
+}
+
+.checkin-question {
+  margin-bottom: 28rpx;
+}
+
+.question-label {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  display: block;
+  margin-bottom: 16rpx;
+}
+
+/* 二选一 */
+.binary-row {
+  display: flex;
+  gap: 20rpx;
+}
+
+.binary-opt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 150rpx;
+  border-radius: 22rpx;
+  background: var(--color-surface-subtle);
+  border: 2rpx solid var(--color-border);
+  box-sizing: border-box;
+}
+
+.binary-opt--active {
+  background: rgba(240, 201, 120, 0.12);
+  border-color: rgba(240, 201, 120, 0.45);
+  box-shadow: 0 0 28rpx rgba(240, 201, 120, 0.12);
+}
+
+.binary-opt__icon {
+  font-size: 44rpx;
+  margin-bottom: 10rpx;
+}
+
+.binary-opt__label {
+  font-size: 26rpx;
+  font-weight: 500;
+  color: var(--color-text-primary);
+}
+
+.binary-opt--active .binary-opt__label {
+  color: var(--color-text-accent);
+}
+
+/* 多选一 */
+.multi-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.option-pill {
+  padding: 14rpx 24rpx;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  background: var(--color-surface-subtle);
+  border: 1rpx solid var(--color-surface-elevated);
+}
+
+.option-pill--active {
+  color: var(--color-text-on-accent);
+  background: var(--gradient-accent-light);
+  border-color: transparent;
+  font-weight: 500;
+}
+
+.answer-feedback {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: rgba(240, 201, 120, 0.65);
+}
+
+/* 打卡按钮 */
+.checkin-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 82rpx;
+  margin-top: 8rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, var(--color-accent-gold) 0%, var(--color-accent-blue) 100%);
+  color: var(--color-text-on-accent);
+  font-weight: 600;
+  font-size: 28rpx;
+}
+
+.checkin-btn--disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* ================================================
+   已打卡 —— 合并卡片的头部（始终可见）
+   ================================================ */
+.done-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.done-header__left {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-bottom: 6rpx;
+  flex: 1;
+}
+
+.done-header__icon {
+  font-size: 28rpx;
+}
+
+.done-header__title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.done-header__redo {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-surface-medium);
+  border: 1rpx solid var(--color-surface-elevated);
+  flex-shrink: 0;
+}
+
+.done-header__redo-icon {
+  font-size: 28rpx;
+  color: var(--color-text-dim);
+}
+
+.done-header__brief {
+  display: block;
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  margin-top: 6rpx;
+}
+
+/* AI 标签 */
+.ai-badge {
+  font-size: 18rpx;
+  color: rgba(120, 220, 160, 0.85);
+  background: rgba(85, 184, 128, 0.14);
+  border: 1rpx solid rgba(85, 184, 128, 0.2);
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  flex-shrink: 0;
+}
+
+/* AI 分析加载中 */
+.ai-analysis-loading {
+  text-align: center;
+  padding: 32rpx 0;
+  font-size: 24rpx;
+  color: rgba(240, 201, 120, 0.8);
+}
+
+/* ================================================
+   已打卡 —— 展开详情
+   ================================================ */
+.done-detail {
+  max-height: 720rpx;
+  overflow-y: auto;
+}
+
+.done-detail__divider {
+  height: 1rpx;
+  margin: 18rpx 0;
+  background: var(--color-surface-elevated);
+}
+
+.done-detail__text {
+  font-size: 24rpx;
+  color: var(--color-text-dim);
+  line-height: 1.75;
+  display: block;
+  white-space: pre-line;
+  max-height: 480rpx;
+  overflow-y: auto;
+}
+
+/* 分享图 */
+.share-card {
+  margin-top: 20rpx;
+  padding: 4rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, rgba(240, 201, 120, 0.4), rgba(142, 190, 255, 0.4), rgba(210, 174, 255, 0.3));
+}
+
+.share-card__inner {
+  padding: 24rpx;
+  border-radius: 22rpx;
+  background: linear-gradient(160deg, rgba(18, 23, 45, 0.96) 0%, rgba(28, 18, 38, 0.92) 100%);
+}
+
+.share-card__date {
+  font-size: 18rpx;
+  color: var(--color-text-dim);
+  display: block;
+  margin-bottom: 6rpx;
+}
+
+.share-card__title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #fff3cf;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.share-card__text {
+  font-size: 22rpx;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  display: block;
+}
+
+.share-card__tags {
+  display: flex;
+  margin-top: 12rpx;
+}
+
+.share-card__tag {
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 18rpx;
+  color: var(--color-text-accent);
+  background: rgba(255, 216, 138, 0.12);
+  border: 1rpx solid rgba(255, 216, 138, 0.15);
+}
+
+.share-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64rpx;
+  margin-top: 16rpx;
+  border-radius: 999rpx;
+  background: var(--color-surface-elevated);
+  border: 1rpx solid var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  font-size: 24rpx;
+}
+
+/* 分享图生成中 */
+.share-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48rpx 32rpx;
+  margin-top: 20rpx;
+  border-radius: 24rpx;
+  background: rgba(240, 201, 120, 0.04);
+  border: 1rpx solid rgba(240, 201, 120, 0.1);
+}
+
+.share-loading-spinner {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  border: 3rpx solid var(--color-surface-elevated);
+  border-top-color: rgba(240, 201, 120, 0.8);
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+.share-loading__title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 8rpx;
+}
+
+.share-loading__sub {
+  font-size: 22rpx;
+  color: var(--color-text-dim);
+  text-align: center;
+}
+
+/* 分享图结果 */
+.share-result {
+  margin-top: 20rpx;
+}
+
+.share-result__image {
+  width: 100%;
+  border-radius: 24rpx;
+  border: 1rpx solid var(--color-surface-elevated);
+}
+
+.share-result__actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+
+.share-save-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64rpx;
+  border-radius: 999rpx;
+  background: linear-gradient(135deg, var(--color-accent-gold) 0%, var(--color-accent-blue) 100%);
+  color: var(--color-text-on-accent);
+  font-weight: 600;
+  font-size: 24rpx;
+}
+
+.share-view-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 64rpx;
+  border-radius: 999rpx;
+  background: var(--color-surface-elevated);
+  border: 1rpx solid var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  font-size: 24rpx;
+}
+
+.share-result__hint {
+  display: block;
+  text-align: center;
+  margin-top: 12rpx;
+  font-size: 20rpx;
+  color: var(--color-text-dim);
+}
+
+/* 分享图错误 */
+.share-error {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: rgba(224, 85, 106, 0.7);
+  text-align: center;
+}
+
+/* ================================================
+   已打卡 —— 折叠按钮
+   ================================================ */
+.done-toggle {
+  margin-top: 12rpx;
+  text-align: center;
+}
+
+.done-toggle__text {
+  font-size: 22rpx;
+  color: rgba(240, 201, 120, 0.55);
+}
+
+/* ================================================
+   歌单与模式（低优先级卡片）
+   ================================================ */
+.music-section {
+  position: relative;
+  z-index: 1;
+  margin-top: 16rpx;
+  flex-shrink: 0;
+}
+
+.playlist-card {
+  padding: 16rpx 24rpx;
+  border-radius: 18rpx;
+  background: var(--color-surface-subtle);
+  border: 1rpx solid var(--color-surface-subtle);
+}
+
+.playlist-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6rpx;
+}
+
+.playlist-header__label {
+  font-size: 24rpx;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.playlist-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.playlist-action {
+  width: 44rpx;
+  height: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-surface-subtle);
+  border: 1rpx solid var(--color-surface-medium);
+}
+
+.playlist-action__icon {
+  font-size: 24rpx;
+}
+
+.create-entry {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  color: var(--color-text-accent);
+  background: rgba(255, 216, 138, 0.07);
+  border: 1rpx solid rgba(255, 216, 138, 0.12);
+}
+
+.playlist-atmosphere {
+  display: flex;
+  align-items: flex-start;
+  gap: 8rpx;
+  padding: 14rpx 18rpx;
+  margin-bottom: 6rpx;
+  border-radius: 14rpx;
+  background: rgba(240, 201, 120, 0.06);
+  border: 1rpx solid rgba(240, 201, 120, 0.1);
+}
+
+.playlist-atmosphere__icon {
+  font-size: 26rpx;
+  flex-shrink: 0;
+  margin-top: 2rpx;
+}
+
+.playlist-atmosphere__text {
+  font-size: 22rpx;
+  color: rgba(240, 201, 120, 0.82);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.playlist-loading {
+  text-align: center;
+  padding: 24rpx 0;
+  font-size: 22rpx;
+  color: var(--color-text-dim);
+}
+
+.playlist-desc {
+  font-size: 22rpx;
+  color: var(--color-text-dim);
+}
+
+.playlist-desc--highlight {
+  color: rgba(240, 201, 120, 0.82);
+  font-weight: 500;
+}
+
+/* 歌单曲目 */
+.playlist-tracks {
+  margin-top: 10rpx;
+  padding-top: 8rpx;
+  border-top: 1rpx solid var(--color-surface-subtle);
+  max-height: 420rpx;
+}
+
+.playlist-track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10rpx 0;
+}
+
+.playlist-track + .playlist-track {
+  border-top: 1rpx solid var(--color-border-subtle);
+}
+
+.playlist-track__info {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.playlist-track__title {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+
+.playlist-track__artist {
+  font-size: 18rpx;
+  color: var(--color-text-dim);
+  display: block;
+  margin-top: 2rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.playlist-track__play {
+  font-size: 24rpx;
+  color: var(--color-text-dim);
+  padding: 4rpx;
+  flex-shrink: 0;
+  margin-left: 12rpx;
+}
+
+.playlist-track--active .playlist-track__title {
+  color: var(--color-text-accent);
+}
+
+/* ================================================
+   底部固定播放栏
+   ================================================ */
+.player-bar-fixed {
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+  padding: 10rpx 24rpx 14rpx;
+  background: linear-gradient(180deg, rgba(9, 13, 31, 0.95) 0%, rgba(12, 16, 36, 0.98) 100%);
+  border-top: 1rpx solid var(--color-surface-medium);
+}
+
+/* 进度条 */
+.player-progress {
+  padding: 6rpx 0 4rpx;
+}
+
+.player-progress__track {
+  position: relative;
+  height: 6rpx;
+  border-radius: 3rpx;
+  background: var(--color-surface-elevated);
+}
+
+.player-progress__fill {
+  height: 100%;
+  border-radius: 3rpx;
+  background: linear-gradient(90deg, #f4cf81 0%, #8fbfff 100%);
+  transition: width 0.3s linear;
+}
+
+.player-progress__thumb {
+  position: absolute;
+  top: 50%;
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+  background: #fff3cf;
+  box-shadow: 0 0 12rpx rgba(240, 201, 120, 0.5);
+  transform: translate(-50%, -50%);
+  transition: left 0.3s linear;
+}
+
+/* 时间 */
+.player-times {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2rpx;
+  margin-bottom: 8rpx;
+}
+
+.player-time {
+  font-size: 18rpx;
+  color: var(--color-text-dim);
+  font-family: monospace;
+}
+
+/* 信息+控制行 */
+.player-bar-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.player-bar-main__info {
+  flex: 1;
+  overflow: hidden;
+}
+
+.player-bar-main__title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-bar-main__mood {
+  font-size: 20rpx;
+  color: var(--color-text-dim);
+  display: block;
+  margin-top: 2rpx;
+}
+
+.player-bar-main__controls {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  flex-shrink: 0;
+  margin-left: 20rpx;
+}
+
+.player-ctrl {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.player-ctrl__icon {
+  font-size: 36rpx;
+  color: var(--color-text-secondary);
+}
+
+/* 播放按钮 — 呼吸动效 */
+.player-ctrl--play {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 215, 145, 0.2) 18%, rgba(75, 122, 255, 0.16) 60%, rgba(75, 122, 255, 0) 100%);
+  box-shadow: inset 0 0 20rpx rgba(255, 255, 255, 0.2), 0 0 28rpx rgba(109, 178, 255, 0.2);
+}
+
+.player-ctrl__icon--play {
+  font-size: 32rpx;
+  color: #fff3cf;
+}
+
+.player-ctrl--breathing {
+  animation: player-breathe 1.2s ease-in-out infinite;
+}
+
+@keyframes player-breathe {
+  0%, 100% {
+    box-shadow: inset 0 0 20rpx rgba(255, 255, 255, 0.2), 0 0 28rpx rgba(109, 178, 255, 0.2);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: inset 0 0 32rpx rgba(255, 255, 255, 0.35), 0 0 48rpx rgba(109, 178, 255, 0.4);
+    transform: scale(1.06);
+  }
+}
+
+/* ====== 本地创作音乐面板（AI不可用时的fallback） ====== */
+.create-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.65);
+  padding: 48rpx 32rpx;
+}
+
+.create-panel {
+  width: 100%;
+  max-width: 640rpx;
+  padding: 36rpx 32rpx 32rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(170deg, rgba(22, 27, 52, 0.98) 0%, rgba(16, 14, 30, 0.98) 100%);
+  border: 1rpx solid var(--color-surface-elevated);
+  box-shadow: 0 24rpx 64rpx rgba(0, 0, 0, 0.5);
+}
+
+.create-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+
+.create-panel__title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.create-panel__close {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: var(--color-text-dim);
+  background: var(--color-surface-medium);
+}
+
+.create-panel__hint {
+  display: block;
+  font-size: 22rpx;
+  color: var(--color-text-dim);
+  margin-bottom: 24rpx;
+  line-height: 1.5;
+}
+
+.create-panel__input {
+  width: 100%;
+  min-height: 180rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 16rpx;
+  font-size: 26rpx;
+  color: var(--color-bubble-assistant-text);
+  background: var(--color-surface-subtle);
+  border: 1rpx solid var(--color-surface-elevated);
+  box-sizing: border-box;
+  line-height: 1.6;
+}
+
+.create-panel__options {
+  margin-top: 20rpx;
+}
+
+.create-option {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 14rpx;
+  background: var(--color-surface-subtle);
+  border: 1rpx solid var(--color-surface-subtle);
+}
+
+.create-option__icon {
+  font-size: 28rpx;
+}
+
+.create-option__label {
+  flex: 1;
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+}
+
+.create-option__toggle {
+  width: 72rpx;
+  height: 40rpx;
+  border-radius: 999rpx;
+  background: var(--color-surface-elevated);
+  position: relative;
+  transition: background 0.2s;
+}
+
+.create-option__toggle--on {
+  background: rgba(142, 190, 255, 0.5);
+}
+
+.create-option__toggle-knob {
+  width: 30rpx;
+  height: 30rpx;
+  border-radius: 50%;
+  background: #fff;
+  position: absolute;
+  top: 5rpx;
+  left: 5rpx;
+  transition: left 0.2s;
+}
+
+.create-option__toggle--on .create-option__toggle-knob {
+  left: 37rpx;
+}
+
+.create-panel__btn {
+  margin-top: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22rpx 0;
+  border-radius: 14rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--color-text-on-accent);
+  background: linear-gradient(135deg, var(--color-accent-gold) 0%, var(--color-accent-blue) 100%);
+  transition: opacity 0.15s;
+}
+
+.create-panel__btn:active {
+  opacity: 0.8;
+}
+
+.create-panel__status {
+  margin-top: 24rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 14rpx;
+  font-size: 24rpx;
+  text-align: center;
+}
+
+.create-panel__status--loading {
+  color: rgba(240, 201, 120, 0.75);
+  background: rgba(255, 216, 138, 0.06);
+  animation: thinkPulse 1.8s ease-in-out infinite;
+}
+
+.create-panel__status--done {
+  color: rgba(142, 190, 255, 0.85);
+  background: rgba(142, 190, 255, 0.08);
+}
+
+.create-done__title {
+  font-size: 26rpx;
+  font-weight: 500;
+  display: block;
+  margin-bottom: 6rpx;
+}
+
+.create-done__url {
+  font-size: 22rpx;
+  color: rgba(142, 190, 255, 0.6);
+}
+
+.create-done__hint {
+  font-size: 22rpx;
+  color: var(--color-text-dim);
+}
+
+.create-panel__status--error {
+  color: rgba(224, 85, 85, 0.8);
+  background: rgba(224, 85, 85, 0.08);
+}

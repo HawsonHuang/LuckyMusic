@@ -1,0 +1,68 @@
+<navigation-bar title="个人档案" back="{{true}}" color="#f5ecd2" background="transparent"></navigation-bar>
+<view class="page-scroll {{themeClass}}">
+  <view class="page">
+    <view class="ambient ambient--home"></view>
+
+    <!-- 标题区 -->
+    <view class="profile-hero">
+      <text class="profile-hero__icon">🪪</text>
+      <text class="profile-hero__title">完善你的档案</text>
+      <text class="profile-hero__desc">这些信息将用于生成更贴合你个人情况的空间与音乐建议。<br/>不涉及隐私，可大概填写。</text>
+    </view>
+
+    <!-- 表单卡片 -->
+    <view class="glass-card">
+      <view class="profile-form">
+        <!-- 姓名 -->
+        <view class="form-group">
+          <text class="form-label">姓名 / 昵称</text>
+          <input class="form-input" value="{{name}}" placeholder="请输入你的称呼" placeholder-style="color:rgba(231,236,255,0.3)" bindinput="onNameInput" />
+        </view>
+
+        <!-- 生日 -->
+        <view class="form-group">
+          <text class="form-label">出生日期（可选）</text>
+          <view class="birthday-row">
+            <picker mode="date" value="{{birthday}}" bindchange="onBirthdayChange" class="birthday-picker">
+              <view class="form-input birthday-input">{{birthday || '点击选择日期'}}</view>
+            </picker>
+            <view wx:if="{{birthday}}" class="birthday-clear" bindtap="onClearBirthday">清除</view>
+          </view>
+        </view>
+
+        <!-- 性别 -->
+        <view class="form-group">
+          <text class="form-label">性别</text>
+          <view class="gender-options">
+            <view
+              wx:for="{{genderOptions}}"
+              wx:key="*this"
+              class="gender-opt {{gender === item ? 'gender-opt--active' : ''}}"
+              data-gender="{{item}}"
+              bindtap="onGenderTap"
+            >{{item}}</view>
+          </view>
+        </view>
+
+        <!-- 出生地点 -->
+        <view class="form-group">
+          <text class="form-label">出生地点（可选）</text>
+          <input class="form-input" value="{{birthplace}}" placeholder="如：北京、上海、广州..." placeholder-style="color:rgba(231,236,255,0.3)" bindinput="onBirthplaceInput" />
+        </view>
+      </view>
+
+      <view class="primary-cta save-btn" bindtap="onSave">保存并分析</view>
+    </view>
+
+    <!-- 原理说明 -->
+    <view class="info-card">
+      <view class="info-card__header">
+        <text class="info-card__icon">💡</text>
+        <text class="info-card__title">这些信息怎么用？</text>
+      </view>
+      <text class="info-card__text">姓名用于个性化称呼和报告生成。出生日期和地点用于分析你的个人特质倾向，结合传统节律理论（如四季变化、地域气候特征等）为你匹配更合适的环境和音乐建议。性别用于提供更贴切的空间氛围参考。所有信息均存储在本地，不会上传。</text>
+    </view>
+
+    <view class="spacer"></view>
+  </view>
+</view>

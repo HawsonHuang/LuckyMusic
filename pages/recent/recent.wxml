@@ -1,0 +1,20 @@
+<navigation-bar title="最近聆听" back="{{true}}" color="#f5ecd2" background="transparent"></navigation-bar>
+<view class="page-scroll {{themeClass}}">
+  <view class="page">
+    <view class="ambient ambient--home"></view>
+
+    <view class="glass-card">
+      <text class="section-title">聆听历史</text>
+      <view wx:for="{{recentList}}" wx:key="id" class="recent-item">
+        <view class="recent-item__info">
+          <text class="recent-item__title">{{item.title}}</text>
+          <text class="recent-item__time">{{item.time}}</text>
+        </view>
+        <text class="recent-item__arrow">›</text>
+      </view>
+      <view wx:if="{{!recentList.length}}" class="section-copy" style="text-align:center;padding:40rpx 0">
+        暂无聆听记录
+      </view>
+    </view>
+  </view>
+</view>

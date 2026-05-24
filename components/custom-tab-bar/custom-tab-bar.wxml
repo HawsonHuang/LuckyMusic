@@ -1,0 +1,16 @@
+<view class="tabbar-shell">
+  <view class="tabbar-glow"></view>
+  <view class="tabbar">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="key"
+      class="tab-item {{active === item.key ? 'tab-item--active' : ''}}"
+      data-key="{{item.key}}"
+      data-path="{{item.path}}"
+      bindtap="onTabTap"
+    >
+      <text class="tab-icon">{{item.icon}}</text>
+      <text class="tab-label">{{item.label}}</text>
+    </view>
+  </view>
+</view>

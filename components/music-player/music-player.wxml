@@ -1,0 +1,40 @@
+<view wx:if="{{visible || hasTrack}}" class="player-float">
+  <!-- 进度条 -->
+  <view class="player-float__progress" bindtap="onSeek">
+    <view class="player-float__track">
+      <view class="player-float__fill" style="width: {{progress}}%"></view>
+      <view class="player-float__thumb" style="left: {{progress}}%"></view>
+    </view>
+  </view>
+
+  <!-- 时间 -->
+  <view class="player-float__times">
+    <text class="player-float__time">{{currentTimeStr}}</text>
+    <text class="player-float__time">{{durationStr}}</text>
+  </view>
+
+  <!-- 主体行 -->
+  <view class="player-float__main">
+    <!-- 封面/图标 -->
+    <view class="player-float__cover">
+      <text>🎵</text>
+    </view>
+    <!-- 曲目信息 -->
+    <view class="player-float__info">
+      <text class="player-float__title">{{trackTitle || '未选择曲目'}}</text>
+      <text wx:if="{{trackArtist}}" class="player-float__artist">{{trackArtist}}</text>
+    </view>
+    <!-- 控制按钮 -->
+    <view class="player-float__controls">
+      <view class="player-float__ctrl" bindtap="onPrev">
+        <text>⏮</text>
+      </view>
+      <view class="player-float__ctrl player-float__ctrl--play {{isPlaying ? 'player-float__ctrl--breathing' : ''}}" bindtap="onPlayToggle">
+        <text class="player-float__play-icon">{{isPlaying ? '⏸' : '▶'}}</text>
+      </view>
+      <view class="player-float__ctrl" bindtap="onNext">
+        <text>⏭</text>
+      </view>
+    </view>
+  </view>
+</view>

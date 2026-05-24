@@ -1,0 +1,194 @@
+<navigation-bar title="聊天" back="{{false}}" color="#f5ecd2" background="transparent"></navigation-bar>
+
+<view class="chat-body {{themeClass}}">
+  <!-- 顶部工具栏 -->
+  <view class="chat-toolbar">
+    <view class="chat-toolbar__btn" catch:tap="onNewChat">
+      <text>+ 新对话</text>
+    </view>
+    <text class="chat-toolbar__title">{{sessionTitle || '新对话'}}</text>
+    <view class="chat-toolbar__btn" catch:tap="onOpenHistory">
+      <text>历史 ☰</text>
+    </view>
+  </view>
+
+  <!-- 角色切换 -->
+  <view class="role-tabs">
+    <view
+      wx:for="{{roles}}"
+      wx:key="id"
+      class="role-tab {{activeRoleId === item.id ? 'role-tab--active' : ''}}"
+      style="--role-color: {{item.color}}"
+      data-roleId="{{item.id}}"
+      catch:tap="onRoleTap"
+      bindlongpress="onRoleLongPress"
+    >
+      <text class="role-tab__icon">{{item.icon}}</text>
+      <text class="role-tab__name">{{item.name}}</text>
+    </view>
+  </view>
+
+  <!-- 空态：推荐问题 -->
+  <view wx:if="{{messages.length === 0}}" class="chat-empty">
+    <text class="chat-empty__icon">💬</text>
+    <text class="chat-empty__title">有什么可以帮你？</text>
+    <text class="chat-empty__hint">选择一个感兴趣的话题开始对话</text>
+    <view class="recommend-grid">
+      <view
+        wx:for="{{recommendQuestions[activeRoleId]}}"
+        wx:key="*this"
+        class="recommend-item"
+        data-text="{{item}}"
+        bindtap="onTapRecommend"
+      >{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 消息列表 -->
+  <scroll-view
+    wx:else
+    scroll-y
+    show-scrollbar="{{false}}"
+    enhanced
+    class="msg-scroll"
+    scroll-top="{{scrollTop}}"
+    scroll-with-animation
+  >
+    <view class="msg-list">
+      <block wx:for="{{messages}}" wx:key="id" wx:for-item="msg">
+        <!-- 系统消息 -->
+        <view wx:if="{{msg.type === 'system'}}" class="msg-divider" id="msg-{{msg.id}}">{{msg.text}}</view>
+
+        <!-- 用户消息 -->
+        <view wx:elif="{{msg.type === 'user'}}" class="msg-row msg-row--user" id="msg-{{msg.id}}">
+          <view class="msg-bubble msg-bubble--user">{{msg.text}}</view>
+        </view>
+
+        <!-- AI 消息 -->
+        <view wx:else class="msg-row msg-row--ai" id="msg-{{msg.id}}">
+          <!-- 歌单卡片 -->
+          <view wx:if="{{msg.msgType === 'playlist'}}" class="msg-bubble msg-bubble--ai msg-bubble--playlist">
+            <text class="msg-bubble__name" style="color:{{msg.roleColor || '#7dd3fc'}}">{{msg.roleName}}</text>
+            <text class="msg-bubble__text">{{msg.text}}</text>
+            <!-- 搜索中 -->
+            <view wx:if="{{msg.tracksLoading}}" class="playlist-loading">
+              <text>🔍 正在曲库中搜索匹配曲目...</text>
+            </view>
+            <!-- 歌单列表 -->
+            <view wx:else class="playlist-cards">
+              <view wx:for="{{msg.tracks}}" wx:key="title" wx:for-item="track" wx:for-index="ti" class="playlist-card"
+                    data-msg-id="{{msg.id}}" data-track-index="{{ti}}" catch:tap="onPlayPlaylistTrack">
+                <view class="playlist-card__main">
+                  <text class="playlist-card__title">{{track.title}}</text>
+                  <text class="playlist-card__artist" wx:if="{{track.artist}}">{{track.artist}}</text>
+                </view>
+                <view class="playlist-card__meta" wx:if="{{track.style}}">
+                  <text class="playlist-card__style">{{track.style}}</text>
+                </view>
+                <text class="playlist-card__play">▶</text>
+              </view>
+              <!-- 无匹配结果 -->
+              <view wx:if="{{!msg.tracks.length}}" class="playlist-cards__empty">
+                <text>未在曲库中找到匹配曲目，试试更具体的歌曲名</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 音乐生成卡片 -->
+          <view wx:elif="{{msg.msgType === 'music_gen'}}" class="msg-bubble msg-bubble--ai msg-bubble--musicgen">
+            <text class="msg-bubble__name" style="color:{{msg.roleColor || '#7dd3fc'}}">{{msg.roleName}}</text>
+            <text class="msg-bubble__text">{{msg.text}}</text>
+            <view class="musicgen-card">
+              <text class="musicgen-card__desc">{{msg.musicGeneration.description}}</text>
+              <view class="musicgen-card__tags">
+                <text wx:if="{{msg.musicGeneration.instrumental}}" class="musicgen-tag musicgen-tag--inst">🎹 纯音乐</text>
+                <text wx:else class="musicgen-tag musicgen-tag--vocal">🎤 带人声</text>
+              </view>
+              <!-- 状态：idle / loading / done / error -->
+              <view wx:if="{{msg.genStatus === 'idle' || !msg.genStatus}}" class="musicgen-card__actions">
+                <view class="musicgen-btn" data-msg-id="{{msg.id}}" catch:tap="onGenerateMusic">
+                  <text>🎶 生成音乐</text>
+                </view>
+              </view>
+              <view wx:elif="{{msg.genStatus === 'loading'}}" class="musicgen-card__status musicgen-card__status--loading">
+                <text>🎧 AI 正在创作中，预计需要 1-2 分钟...</text>
+              </view>
+              <view wx:elif="{{msg.genStatus === 'done'}}" class="musicgen-card__status musicgen-card__status--done">
+                <text class="musicgen-done__title">✅ 音乐已生成：{{msg.genResult.title || '未命名'}}</text>
+                <text wx:if="{{msg.genResult.audioUrl}}" class="musicgen-done__hint">点击上方播放按钮试听</text>
+                <text wx:else class="musicgen-done__hint">任务ID: {{msg.genResult.taskId}}，等待服务端处理</text>
+              </view>
+              <view wx:elif="{{msg.genStatus === 'error'}}" class="musicgen-card__status musicgen-card__status--error">
+                <text>❌ 生成失败：{{msg.genError}}</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 普通文本消息 -->
+          <view wx:else class="msg-bubble msg-bubble--ai">
+            <text class="msg-bubble__name" style="color:{{msg.roleColor || '#7dd3fc'}}">{{msg.roleName}}</text>
+            <rich-text wx:if="{{msg.html}}" nodes="{{msg.html}}" class="msg-bubble__richtext"></rich-text>
+            <text wx:else class="msg-bubble__text">{{msg.text}}</text>
+          </view>
+        </view>
+      </block>
+      <!-- AI 思考中 -->
+      <view wx:if="{{aiLoading}}" class="msg-row msg-row--ai">
+        <view class="msg-bubble msg-bubble--ai msg-bubble--thinking">
+          <text class="msg-bubble__text thinking-dots">思考中</text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</view>
+
+<!-- 输入栏（独立于滚动区） -->
+<view class="input-bar" style="padding-bottom: {{keyboardHeight}}px">
+  <view class="input-shell">
+    <input
+      class="input-field"
+      type="text"
+      value="{{inputText}}"
+      placeholder="输入你想咨询的问题..."
+      placeholder-style="color:rgba(231,236,255,0.32)"
+      bindinput="onInputChange"
+      bindfocus="onInputFocus"
+      bindblur="onInputBlur"
+      confirm-type="send"
+      bindconfirm="onSend"
+      adjust-position="{{false}}"
+      hold-keyboard="{{true}}"
+      cursor-spacing="20"
+    />
+  </view>
+  <view class="send-btn {{inputText && !aiLoading ? 'send-btn--active' : ''}}" catch:tap="onSend">{{aiLoading ? '...' : '发送'}}</view>
+</view>
+
+<custom-tab-bar active="chat"></custom-tab-bar>
+
+<!-- 历史记录浮层 -->
+<view wx:if="{{showHistory}}" class="history-overlay" catch:tap="onCloseHistory">
+  <view class="history-panel" catch:tap="noop">
+    <view class="history-panel__handle"></view>
+    <view class="history-header">
+      <text class="history-title">聊天记录</text>
+      <view class="history-close" catch:tap="onCloseHistory">✕</view>
+    </view>
+    <scroll-view scroll-y class="history-list" enhanced show-scrollbar="{{false}}">
+      <view wx:for="{{chatSessions}}" wx:key="id" class="history-item">
+        <view class="history-item__main" data-sessionId="{{item.id}}" catch:tap="onSelectSession">
+          <view class="history-item__icon" style="background:{{item.roleColor || '#7dd3fc'}}22">{{item.roleIcon || '💬'}}</view>
+          <view class="history-item__info">
+            <text class="history-item__title">{{item.title}}</text>
+            <text class="history-item__time">{{item.createdAt}}</text>
+          </view>
+          <text class="history-item__arrow">›</text>
+        </view>
+        <view class="history-item__del" data-sessionId="{{item.id}}" catch:tap="onDeleteSession">✕</view>
+      </view>
+      <view wx:if="{{!chatSessions.length}}" class="history-empty">
+        暂无历史记录，开始新对话吧
+      </view>
+    </scroll-view>
+  </view>
+</view>

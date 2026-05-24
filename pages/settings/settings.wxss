@@ -1,0 +1,214 @@
+.section-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-text-accent);
+  margin-bottom: 12rpx;
+  display: block;
+}
+
+.settings-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 0;
+}
+
+.settings-item + .settings-item {
+  border-top: 1rpx solid var(--color-border-subtle);
+}
+
+.settings-item__label {
+  font-size: 26rpx;
+  color: var(--color-text-primary);
+}
+
+.settings-item__value {
+  font-size: 24rpx;
+  color: var(--color-text-dim);
+}
+
+.settings-item__arrow {
+  font-size: 28rpx;
+  color: var(--color-text-dim);
+  margin-left: 8rpx;
+}
+
+/* ====== API 列表行 ====== */
+.api-list {
+  margin-bottom: 8rpx;
+}
+
+.api-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 10rpx 0;
+}
+
+.api-row + .api-row {
+  border-top: 1rpx solid var(--color-border-subtle);
+}
+
+.api-row__inputs {
+  flex: 1;
+  display: flex;
+  gap: 8rpx;
+  min-width: 0;
+}
+
+.api-row__input {
+  flex: 1;
+  height: 64rpx;
+  padding: 0 14rpx;
+  border-radius: 10rpx;
+  font-size: 24rpx;
+  color: var(--color-text-primary);
+  background: var(--color-surface-subtle);
+  border: 1rpx solid var(--color-border);
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.api-row__actions {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  flex-shrink: 0;
+}
+
+/* 检测按钮 */
+.api-row__test {
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  color: var(--color-text-dim);
+  background: var(--color-surface-subtle);
+  border: 1rpx solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.api-row__test--loading {
+  color: var(--color-accent-gold);
+  border-color: rgba(240, 201, 120, 0.3);
+}
+
+.api-row__test--ok {
+  color: #5ec59e;
+  border-color: rgba(94, 197, 158, 0.3);
+  background: rgba(94, 197, 158, 0.08);
+}
+
+.api-row__test--fail {
+  color: #e05555;
+  border-color: rgba(224, 85, 85, 0.3);
+  background: rgba(224, 85, 85, 0.08);
+}
+
+.api-row__test--warn {
+  color: var(--color-accent-gold);
+  border-color: rgba(240, 201, 120, 0.35);
+  background: rgba(240, 201, 120, 0.08);
+}
+
+.api-row__radio {
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 50%;
+  border: 2rpx solid var(--color-border);
+  box-sizing: border-box;
+}
+
+.api-row__radio--on {
+  border-color: var(--color-accent-gold);
+  background: var(--color-accent-gold);
+  box-shadow: 0 0 10rpx rgba(240, 201, 120, 0.3);
+}
+
+.api-row__del {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18rpx;
+  color: var(--color-text-dim);
+}
+
+.api-row__del:active {
+  color: #e05555;
+  background: rgba(224, 85, 85, 0.1);
+}
+
+.api-row--active {
+  background: var(--color-surface-subtle);
+  margin: 0 -24rpx;
+  padding-left: 24rpx;
+  padding-right: 24rpx;
+  border-radius: 12rpx;
+}
+
+/* 添加按钮 */
+.api-add-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  height: 64rpx;
+  border-radius: 14rpx;
+  font-size: 24rpx;
+  color: var(--color-text-accent-soft);
+  background: var(--color-surface-subtle);
+  border: 1rpx dashed var(--color-border-gold);
+}
+
+.api-add-row__icon {
+  font-size: 28rpx;
+  font-weight: 300;
+}
+
+/* 延迟徽标 */
+.api-row__latency {
+  font-size: 18rpx;
+  color: var(--color-text-dim);
+  background: var(--color-surface-subtle);
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  flex-shrink: 0;
+  min-width: 60rpx;
+  text-align: center;
+}
+
+.api-row__latency--warn {
+  color: rgba(240, 201, 120, 0.6);
+  background: rgba(240, 201, 120, 0.08);
+}
+
+.api-row__latency--fail {
+  color: rgba(224, 85, 85, 0.5);
+  background: rgba(224, 85, 85, 0.06);
+}
+
+/* 一键检测 */
+.api-testall-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  height: 64rpx;
+  border-radius: 14rpx;
+  font-size: 24rpx;
+  color: rgba(94, 197, 158, 0.7);
+  background: rgba(94, 197, 158, 0.06);
+  border: 1rpx dashed rgba(94, 197, 158, 0.2);
+  margin-top: 16rpx;
+}
+
+.api-testall-row:active {
+  background: rgba(94, 197, 158, 0.12);
+}
+
+.api-testall-row__icon {
+  font-size: 28rpx;
+  font-weight: 300;
+}

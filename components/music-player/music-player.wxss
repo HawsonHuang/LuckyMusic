@@ -1,0 +1,146 @@
+/* === 全局浮动播放卡片 === */
+.player-float {
+  flex-shrink: 0;
+  padding: 12rpx 24rpx 16rpx;
+  background: linear-gradient(180deg, var(--color-bg-overlay) 0%, rgba(12, 16, 36, 0.99) 100%);
+  border-top: 1rpx solid var(--color-border);
+}
+
+/* 进度条 */
+.player-float__progress {
+  padding: 6rpx 0 4rpx;
+}
+
+.player-float__track {
+  position: relative;
+  height: 6rpx;
+  border-radius: 3rpx;
+  background: var(--color-surface-elevated);
+}
+
+.player-float__fill {
+  height: 100%;
+  border-radius: 3rpx;
+  background: linear-gradient(90deg, #f4cf81 0%, #8fbfff 100%);
+  transition: width 0.3s linear;
+}
+
+.player-float__thumb {
+  position: absolute;
+  top: 50%;
+  width: 18rpx;
+  height: 18rpx;
+  border-radius: 50%;
+  background: #fff3cf;
+  box-shadow: 0 0 12rpx rgba(240, 201, 120, 0.5);
+  transform: translate(-50%, -50%);
+  transition: left 0.3s linear;
+}
+
+/* 时间 */
+.player-float__times {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 2rpx;
+  margin-bottom: 10rpx;
+}
+
+.player-float__time {
+  font-size: 18rpx;
+  color: var(--color-text-dim);
+  font-family: monospace;
+}
+
+/* 主体行 */
+.player-float__main {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+/* 封面 */
+.player-float__cover {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 14rpx;
+  background: var(--color-surface-medium);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  flex-shrink: 0;
+}
+
+/* 信息 */
+.player-float__info {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.player-float__title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-float__artist {
+  font-size: 22rpx;
+  color: var(--color-text-dim);
+  display: block;
+  margin-top: 2rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 控制按钮 */
+.player-float__controls {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+
+.player-float__ctrl {
+  width: 52rpx;
+  height: 52rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+}
+
+.player-float__ctrl--play {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.3) 0%, rgba(255, 215, 145, 0.2) 18%, rgba(75, 122, 255, 0.16) 60%, rgba(75, 122, 255, 0) 100%);
+  box-shadow: inset 0 0 20rpx rgba(255, 255, 255, 0.2), 0 0 28rpx rgba(109, 178, 255, 0.2);
+}
+
+.player-float__play-icon {
+  font-size: 32rpx;
+  color: #fff3cf;
+}
+
+.player-float__ctrl--breathing {
+  animation: float-breathe 1.2s ease-in-out infinite;
+}
+
+@keyframes float-breathe {
+  0%, 100% {
+    box-shadow: inset 0 0 20rpx rgba(255, 255, 255, 0.2), 0 0 28rpx rgba(109, 178, 255, 0.2);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: inset 0 0 32rpx rgba(255, 255, 255, 0.35), 0 0 48rpx rgba(109, 178, 255, 0.4);
+    transform: scale(1.06);
+  }
+}

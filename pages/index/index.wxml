@@ -1,0 +1,245 @@
+<navigation-bar title="首页" back="{{false}}" color="#f5ecd2" background="transparent"></navigation-bar>
+<view class="page-scroll page-scroll--home {{themeClass}}">
+  <view class="page page--home">
+    <view class="ambient ambient--home"></view>
+
+    <!-- ========== 打卡卡片（未打卡=答题 / 已打卡=状态+结果） ========== -->
+    <view class="glass-card checkin-card {{checkedIn ? 'checkin-card--compact' : ''}}">
+
+      <!-- 状态A：AI 分析加载中 — 全屏遮罩阻塞页面（优先级最高） -->
+      <view wx:if="{{aiAnalysisLoading && !checkedIn}}" class="checkin-loading-overlay">
+        <view class="checkin-loading-spinner"></view>
+        <text class="checkin-loading-title">AI 深度分析中</text>
+        <text class="checkin-loading-sub">正在综合你的空间、个人与今日状态...</text>
+      </view>
+
+      <!-- 状态B：未打卡 — 答题区 -->
+      <view wx:elif="{{!checkedIn}}" class="checkin-body">
+        <!-- AI 加载问题中 -->
+        <view wx:if="{{aiLoading}}" class="checkin-loading-overlay">
+          <view class="checkin-loading-spinner"></view>
+          <text class="checkin-loading-title">正在准备今日问题</text>
+          <text class="checkin-loading-sub">AI 正在为你生成专属问候...</text>
+        </view>
+
+        <block wx:else>
+          <text class="checkin-greeting">{{aiGreeting || '早上好，今天感觉如何？'}}</text>
+
+          <view wx:if="{{binaryQ}}" class="checkin-question">
+          <text class="question-label">{{binaryQ.text}}</text>
+          <view class="binary-row">
+            <view
+              class="binary-opt {{checkinData.binary === binaryQ.options[0] ? 'binary-opt--active' : ''}}"
+              data-opt="{{binaryQ.options[0]}}"
+              bindtap="onBinaryTap"
+            >
+              <text class="binary-opt__label">{{binaryQ.options[0]}}</text>
+            </view>
+            <view
+              class="binary-opt {{checkinData.binary === binaryQ.options[1] ? 'binary-opt--active' : ''}}"
+              data-opt="{{binaryQ.options[1]}}"
+              bindtap="onBinaryTap"
+            >
+              <text class="binary-opt__label">{{binaryQ.options[1]}}</text>
+            </view>
+          </view>
+          <text wx:if="{{binaryFeedback}}" class="answer-feedback">{{binaryFeedback}}</text>
+        </view>
+
+        <view wx:if="{{multiQ}}" class="checkin-question">
+          <text class="question-label">{{multiQ.text}}</text>
+          <view class="multi-options">
+            <view
+              wx:for="{{multiQ.options}}"
+              wx:for-item="opt"
+              wx:key="*this"
+              class="option-pill {{checkinData.multi === opt ? 'option-pill--active' : ''}}"
+              data-opt="{{opt}}"
+              bindtap="onMultiTap"
+            >{{opt}}</view>
+          </view>
+          <text wx:if="{{multiFeedback}}" class="answer-feedback">{{multiFeedback}}</text>
+        </view>
+
+        <view class="checkin-btn {{allAnswered ? '' : 'checkin-btn--disabled'}}" bindtap="onCheckin">
+          {{allAnswered ? '立即打卡' : '选好了就打卡'}}
+        </view>
+        </block>
+      </view>
+
+      <!-- 状态C：已打卡 — 合并状态+结果（可折叠） -->
+      <view wx:else class="checkin-done">
+        <!-- 头部：始终可见 -->
+        <view class="done-header">
+          <view class="done-header__left">
+            <text class="done-header__icon">✨</text>
+            <text class="done-header__title">每日打卡</text>
+            <text class="status-chip">{{derivedState.primary}}型</text>
+            <text wx:if="{{derivedState.isAI}}" class="ai-badge">AI</text>
+          </view>
+          <view class="done-header__redo" bindtap="onRedo">
+            <text class="done-header__redo-icon">↩</text>
+          </view>
+        </view>
+        <text class="done-header__brief">{{derivedState.desc}}</text>
+
+        <!-- 展开详情 -->
+        <view wx:if="{{statusExpanded}}" class="done-detail">
+          <view class="done-detail__divider"></view>
+          <!-- AI 分析加载中 -->
+          <view wx:if="{{aiAnalysisLoading}}" class="ai-analysis-loading">
+            <text>✨ AI 深度分析中...</text>
+          </view>
+          <text wx:else class="done-detail__text">{{derivedState.detail}}</text>
+
+          <!-- 朋友圈分享图 -->
+          <!-- 状态A：生成中 -->
+          <view wx:if="{{shareImageLoading}}" class="share-loading">
+            <view class="share-loading-spinner"></view>
+            <text class="share-loading__title">AI 正在绘制专属好运卡片...</text>
+            <text class="share-loading__sub">预计需要 1-2 分钟，可以先听听音乐 🎧</text>
+          </view>
+
+          <!-- 状态B：已生成 -->
+          <view wx:elif="{{shareImageUrl}}" class="share-result">
+            <image src="{{shareImageUrl}}" mode="aspectFill" class="share-result__image" bindtap="onPreviewShareImage"></image>
+            <view class="share-result__actions">
+              <view class="share-save-btn" bindtap="onSaveShareImage">
+                <text>💾 保存到相册</text>
+              </view>
+              <view class="share-view-btn" bindtap="onPreviewShareImage">
+                <text>🔍 查看大图</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 状态C：未生成 - 预览卡片 + 生成按钮 -->
+          <view wx:else>
+            <view class="share-card">
+              <view class="share-card__inner">
+                <text class="share-card__date">{{todayDate}}</text>
+                <text class="share-card__title">今日状态 · {{derivedState.primary}}型</text>
+                <text class="share-card__text">{{derivedState.fortune}}</text>
+                <view class="share-card__tags">
+                  <text class="share-card__tag">AI风水音乐</text>
+                </view>
+              </view>
+            </view>
+            <view class="share-btn" bindtap="onShareImage">🎨 生成朋友圈图片</view>
+            <text wx:if="{{shareImageError}}" class="share-error">{{shareImageError}}</text>
+          </view>
+        </view>
+
+        <!-- 折叠按钮 -->
+        <view class="done-toggle" bindtap="onToggleStatus">
+          <text class="done-toggle__text">{{statusExpanded ? '收起简洁 ▲' : '展开详细 ▼'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- ========== 音乐区域（打卡后显示） ========== -->
+    <view wx:if="{{checkedIn}}" class="music-section">
+
+      <!-- 歌单与模式 -->
+      <view class="playlist-card">
+        <view class="playlist-body">
+          <view class="playlist-header">
+            <text class="playlist-header__label">推荐歌单</text>
+            <view class="playlist-header__actions">
+              <view class="playlist-action" bindtap="onRefreshPlaylist">
+                <text class="playlist-action__icon">🔄</text>
+              </view>
+              <view class="create-entry" bindtap="onGoCreateMusic">✨ 创作音乐</view>
+            </view>
+          </view>
+          <!-- 氛围描述 -->
+          <view wx:if="{{derivedState.musicDesc}}" class="playlist-atmosphere">
+            <text class="playlist-atmosphere__icon">🎧</text>
+            <text class="playlist-atmosphere__text">{{derivedState.musicDesc}}</text>
+          </view>
+
+          <scroll-view wx:if="{{recommendedTracks.length > 0}}" class="playlist-tracks" scroll-y enhanced show-scrollbar="{{false}}">
+            <view
+              wx:for="{{recommendedTracks}}"
+              wx:key="title"
+              class="playlist-track {{currentTrackIndex === index ? 'playlist-track--active' : ''}}"
+              data-index="{{index}}"
+              bindtap="onPlayTrack"
+            >
+              <view class="playlist-track__info">
+                <text class="playlist-track__title">{{item.title}}</text>
+                <text wx:if="{{item.artist}}" class="playlist-track__artist">{{item.artist}}</text>
+              </view>
+              <text class="playlist-track__play">{{currentTrackIndex === index ? '♫' : '▶'}}</text>
+            </view>
+          </scroll-view>
+
+          <view wx:elif="{{derivedState}}" class="playlist-loading">
+            <text>正在搜索曲库...</text>
+          </view>
+        </view>
+
+      </view>
+
+    </view>
+
+  </view>
+</view>
+
+<!-- 本地创作音乐面板（AI 不可用时显示） -->
+<view wx:if="{{showCreatePanel}}" class="create-overlay" catch:tap="onCloseCreatePanel">
+  <view class="create-panel" catch:tap="noop">
+    <view class="create-panel__header">
+      <text class="create-panel__title">🎶 AI 音乐创作</text>
+      <view class="create-panel__close" bindtap="onCloseCreatePanel">✕</view>
+    </view>
+    <text class="create-panel__hint">描述你想要的音乐画面，AI 将为你生成专属旋律</text>
+
+    <textarea
+      class="create-panel__input"
+      value="{{createPrompt}}"
+      placeholder="例如：清晨竹林间微风穿过叶隙，远处溪流潺潺，阳光透过薄雾洒下斑驳光影——竹笛与轻吉他编织的宁静旋律"
+      placeholder-style="color:rgba(231,236,255,0.24)"
+      bindinput="onCreatePromptInput"
+      auto-height
+      maxlength="600"
+    />
+
+    <view class="create-panel__options">
+      <view class="create-option" bindtap="onToggleInstrumental">
+        <text class="create-option__icon">{{createInstrumental ? '🎹' : '🎤'}}</text>
+        <text class="create-option__label">{{createInstrumental ? '纯音乐（无人声）' : '带人声'}}</text>
+        <view class="create-option__toggle {{createInstrumental ? 'create-option__toggle--on' : ''}}">
+          <view class="create-option__toggle-knob"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 提交按钮 -->
+    <view wx:if="{{!createSubmitting && !createResult}}" class="create-panel__btn" bindtap="onCreateMusicSubmit">
+      <text>🎶 开始生成</text>
+    </view>
+
+    <!-- 生成中 -->
+    <view wx:if="{{createSubmitting}}" class="create-panel__status create-panel__status--loading">
+      <text>🎧 AI 正在创作中，预计需要 1-2 分钟...</text>
+    </view>
+
+    <!-- 生成成功 -->
+    <view wx:if="{{createResult}}" class="create-panel__status create-panel__status--done">
+      <text class="create-done__title">✅ 音乐已生成</text>
+      <text wx:if="{{createResult.audioUrl}}" class="create-done__url">音频链接已就绪</text>
+      <text wx:else class="create-done__hint">任务ID: {{createResult.taskId}}，等待服务端处理</text>
+    </view>
+
+    <!-- 生成失败 -->
+    <view wx:if="{{createError}}" class="create-panel__status create-panel__status--error">
+      <text>❌ {{createError}}</text>
+    </view>
+  </view>
+</view>
+
+<!-- 全局音乐播放器组件 -->
+<music-player visible="{{checkedIn && recommendedTracks.length > 0}}" playlist="{{recommendedTracks}}" currentIndex="{{currentTrackIndex}}"></music-player>
+
+<custom-tab-bar active="home"></custom-tab-bar>
